@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "course_id": "example-reliable-search",
+  "lectures": [
+    {
+      "schema_version": 1,
+      "lecture_id": "L02",
+      "phase_id": "P1",
+      "status": "roadmap",
+      "title": "Searching without an array: monotone predicates",
+      "expected_tier": 4,
+      "duration_min": 120,
+      "summary": "Turn “find the smallest value that works” into a yes/no question that flips once, and search it with the loop from Lecture 1.",
+      "objectives": [
+        "Recognize when a question is monotone and say why.",
+        "Search for the first value that satisfies a predicate."
+      ],
+      "teaches": [
+        "search.monotone_predicate"
+      ],
+      "previews": [],
+      "reviews": [
+        "search.loop_invariant",
+        "search.lower_bound"
+      ],
+      "assumes": [
+        "search.loop_invariant",
+        "search.halving_cost",
+        "search.lower_bound"
+      ],
+      "builds_on": {
+        "lecture_ids": [
+          "L01"
+        ],
+        "math": "Reuses the probe count from Lecture 1.",
+        "mental_model": "The three zones stay. “≥ x” becomes “the answer is yes”.",
+        "codebase": "Generalizes `lower_bound` (L01.EX3) to take a function."
+      },
+      "lab": {
+        "title": "first_true",
+        "deliverable": "`first_true(lo, hi, predicate)` with tests, used to size the smallest ship that delivers on time."
+      }
+    }
+  ]
+}

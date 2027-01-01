@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "course_id": "example-reliable-search",
+  "version": "1.0.0",
+  "title": "Example: Reliable Search",
+  "subtitle": "A two-lecture course that shows every part of the format",
+  "description_md": "One fully written two-hour lecture with a runnable lab, and one planned lecture. Use it to see what a finished course looks like, then generate your own with `tools/new_course.py`.",
+  "language": "en",
+  "text_format": "markdown-lite with Unicode math; no LaTeX",
+  "total_lectures": 2,
+  "lecture_duration_min": 120,
+  "core_hours": 4,
+  "homework_hours": 0,
+  "tiers": [
+    {
+      "tier": 1,
+      "name": "Assumed foundations",
+      "description": "Arrays, sorted order and logarithms. Never taught, only reviewed when a learner needs them."
+    },
+    {
+      "tier": 2,
+      "name": "Core ideas",
+      "description": "Loop invariants and the cost of halving."
+    },
+    {
+      "tier": 3,
+      "name": "Applied techniques",
+      "description": "Boundaries, duplicates, insertion cost and safe arithmetic."
+    },
+    {
+      "tier": 4,
+      "name": "Generalization",
+      "description": "Searching any yes/no question that changes its answer once."
+    },
+    {
+      "tier": 5,
+      "name": "Frontier",
+      "description": "Unused in this two-lecture example. A longer course puts its open problems here."
+    }
+  ],
+  "phases": [
+    {
+      "phase_id": "P1",
+      "title": "Search you can trust",
+      "summary": "Derive binary search from an invariant, then generalize it.",
+      "outcome": "A tested search toolkit, and the habit of writing the invariant first.",
+      "lecture_ids": [
+        "L01",
+        "L02"
+      ]
+    }
+  ],
+  "lectures": [
+    {
+      "lecture_id": "L01",
+      "phase_id": "P1",
+      "title": "Binary search you can prove: invariants, bounds and a famous overflow",
+      "expected_tier": 2,
+      "duration_min": 120,
+      "status": "full",
+      "file": "lectures/L01.json",
+      "summary": "Derive binary search from a loop invariant, count its probes, return useful answers for missing and repeated values, and reproduce the midpoint overflow that sat in real libraries for years.",
+      "teaches": [
+        "search.loop_invariant",
+        "search.halving_cost",
+        "search.lower_bound",
+        "search.insertion_cost",
+        "search.midpoint_overflow"
+      ],
+      "previews": [],
+      "reviews": [
+        "cs.sorted_order",
+        "math.logarithms"
+      ],
+      "assumes": [
+        "cs.arrays",
+        "cs.sorted_order",
+        "math.logarithms"
+      ]
+    },
+    {
+      "lecture_id": "L02",
+      "phase_id": "P1",
+      "title": "Searching without an array: monotone predicates",
+      "expected_tier": 4,
+      "duration_min": 120,
+      "status": "roadmap",
+      "file": "lectures/L02.json",
+      "summary": "Turn “find the smallest value that works” into a yes/no question that flips once, and search it with the loop from Lecture 1.",
+      "teaches": [
+        "search.monotone_predicate"
+      ],
+      "previews": [],
+      "reviews": [
+        "search.loop_invariant",
+        "search.lower_bound"
+      ],
+      "assumes": [
+        "search.loop_invariant",
+        "search.halving_cost",
+        "search.lower_bound"
+      ]
+    }
+  ],
+  "files": {
+    "concept_graph": "concept_graph.json",
+    "source_catalog": "source_catalog.json",
+    "lectures": {
+      "L01": "lectures/L01.json"
+    },
+    "roadmap": "lectures/roadmap.json",
+    "schemas": "schemas/"
+  },
+  "source_catalog": {
+    "file": "source_catalog.json",
+    "counts": {
+      "total": 3,
+      "book": 0,
+      "doc": 3,
+      "paper": 0,
+      "playlist": 0,
+      "repo": 0,
+      "video": 0,
+      "used_by_course": 3
+    }
+  },
+  "labs": {
+    "bundled_runnable": [
+      "L01"
+    ],
+    "guided_spec": []
+  },
+  "gap_policy": {
+    "tier_rule": "T_lec = segment.tier if the question is pinned to a segment that sets one, else lecture.expected_tier; T_q = tier of the primary concept; contrast_delta = T_lec - T_q",
+    "mastery_prior": 0.3,
+    "probe_weights": {
+      "definitional": 1.0,
+      "procedural": 0.75,
+      "conceptual": 0.5,
+      "analytical": 0.25
+    },
+    "default_probe": "analytical",
+    "probe_heuristics": [
+      {
+        "probe": "definitional",
+        "patterns": [
+          "what is ",
+          "what's ",
+          "what are ",
+          "whats ",
+          "what does ",
+          "define ",
+          "definition of",
+          "meaning of",
+          "never heard of",
+          "never seen ",
+          "remind me what",
+          "eli5",
+          "what do you mean by",
+          "i don't know what",
+          "i dont know what",
+          "no idea what",
+          "explain what "
+        ]
+      },
+      {
+        "probe": "procedural",
+        "patterns": [
+          "how do i ",
+          "how do you ",
+          "how do we ",
+          "how to ",
+          "how can i ",
+          "how is it computed",
+          "how would i ",
+          "steps to ",
+          "how does one "
+        ]
+      },
+      {
+        "probe": "conceptual",
+        "patterns": [
+          "why ",
+          "how come",
+          "intuition",
+          "what happens if",
+          "difference between",
+          "how does ",
+          "how is ",
+          "when should",
+          "when would"
+        ]
+      }
+    ],
+    "same_tier_prerequisite_depth": 0.5,
+    "severity_thresholds": {
+      "minor": 0.25,
+      "moderate": 0.6,
+      "severe": 1.2
+    },
+    "severity_order": [
+      "tangent",
+      "stretch",
+      "on_level",
+      "minor",
+      "moderate",
+      "severe"
+    ],
+    "overlay_cap_min": 30,
+    "op_est_min": {
+      "insert_bridge_card": 4,
+      "insert_pop_question": 1,
+      "insert_resource": 0,
+      "add_warmup_review": 3,
+      "add_prereq_gate": 3,
+      "annotate_segment": 0,
+      "insert_stretch_card": 2,
+      "suggest_skip": 0
+    },
+    "actions": {
+      "on_level": [],
+      "minor": [
+        {
+          "type": "insert_pop_question",
+          "target": "current",
+          "count": 1
+        }
+      ],
+      "moderate": [
+        {
+          "type": "insert_bridge_card",
+          "target": "current",
+          "count": 1
+        },
+        {
+          "type": "insert_pop_question",
+          "target": "current",
+          "count": 2
+        },
+        {
+          "type": "add_warmup_review",
+          "target": "next_dependent_lectures",
+          "count": 1
+        }
+      ],
+      "severe": [
+        {
+          "type": "insert_pop_question",
+          "target": "current",
+          "count": "one diagnostic per frontier concept (frontier_walk), deepest first"
+        },
+        {
+          "type": "insert_bridge_card",
+          "target": "current",
+          "count": 1
+        },
+        {
+          "type": "insert_pop_question",
+          "target": "current",
+          "count": 2
+        },
+        {
+          "type": "add_prereq_gate",
+          "target": "next_dependent_lectures",
+          "count": 1
+        },
+        {
+          "type": "add_warmup_review",
+          "target": "next_dependent_lectures",
+          "count": 1
+        }
+      ],
+      "stretch": [
+        {
+          "type": "insert_stretch_card",
+          "target": "current",
+          "count": 1
+        }
+      ],
+      "tangent": [
+        {
+          "type": "add_warmup_review",
+          "target": "next_dependent_lectures",
+          "count": 1
+        }
+      ]
+    },
+    "future_lectures": {
+      "moderate": 1,
+      "severe": 2
+    },
+    "frontier_walk": {
+      "max_depth": 2,
+      "max_questions": 3,
+      "mastery_below": 0.6,
+      "rule": "breadth-first over prerequisites of the gap concept; keep those with no evidence or mastery below the threshold; inject RQ1 of each as a diagnostic (payload.diagnostic=true); a miss opens a gap on that concept"
+    },
+    "mastery_update": {
+      "rule": "m <- m + alpha * weight * (target - m); m starts at mastery_prior",
+      "alpha": 0.3,
+      "events": {
+        "gap_question": {
+          "target": 0.0,
+          "weight": "probe_weight"
+        },
+        "quiz_correct": {
+          "target": 1.0,
+          "weight": 1.0
+        },
+        "quiz_incorrect": {
+          "target": 0.0,
+          "weight": 1.0
+        },
+        "exercise_passed": {
+          "target": 1.0,
+          "weight": 1.0
+        }
+      }
+    },
+    "gap_resolution": {
+      "consecutive_correct": 2,
+      "min_mastery": 0.6
+    },
+    "status_thresholds": {
+      "proficient": 0.6,
+      "mastered": 0.8
+    },
+    "keyword_matching": "lowercase; match on non-alphanumeric boundaries (simple plurals only if nothing matched exactly); drop a hit whose span lies inside a longer hit of another concept; a hit that follows a lead such as 'what is a' within two words is focused; primary concept = focused first, then longest keyword, lower tier, id",
+    "probe_overrides": "before the substring lists: derive/prove/trade-off wording is analytical; 'what is the difference/intuition/...' and 'difference between' are conceptual"
+  }
+}

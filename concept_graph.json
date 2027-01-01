@@ -1,0 +1,686 @@
+{
+  "schema_version": 1,
+  "course_id": "example-reliable-search",
+  "version": "1.0.0",
+  "tiers": [
+    {
+      "tier": 1,
+      "name": "Assumed foundations",
+      "description": "Arrays, sorted order and logarithms. Never taught, only reviewed when a learner needs them."
+    },
+    {
+      "tier": 2,
+      "name": "Core ideas",
+      "description": "Loop invariants and the cost of halving."
+    },
+    {
+      "tier": 3,
+      "name": "Applied techniques",
+      "description": "Boundaries, duplicates, insertion cost and safe arithmetic."
+    },
+    {
+      "tier": 4,
+      "name": "Generalization",
+      "description": "Searching any yes/no question that changes its answer once."
+    },
+    {
+      "tier": 5,
+      "name": "Frontier",
+      "description": "Unused in this two-lecture example. A longer course puts its open problems here."
+    }
+  ],
+  "concepts": [
+    {
+      "concept_id": "cs.arrays",
+      "title": "Arrays and half-open ranges",
+      "tier": 1,
+      "prerequisites": [],
+      "dependents": [
+        "cs.sorted_order",
+        "search.loop_invariant",
+        "search.halving_cost"
+      ],
+      "taught_in": null,
+      "keywords": [
+        "array",
+        "index",
+        "slice",
+        "half-open range"
+      ],
+      "remedial_bridge_summary": "An array of n items is indexed 0 … n − 1, and any item is read in constant time. The half-open range [lo, hi) includes lo and excludes hi, so it holds hi − lo items and is empty when lo = hi.",
+      "remedial_resources": [
+        {
+          "title": "Introduction to Algorithms: 6.006, Lecture 3: Sorting",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6d1ae5278d02bbecb5c4428928b24194_MIT6_006S20_lec3.pdf",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "cs.arrays.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "How many items are in the half-open range [3, 7)?",
+          "choices": [
+            "4",
+            "3",
+            "5",
+            "7"
+          ],
+          "answer_index": 0,
+          "explanation": "7 − 3 = 4: the items at indices 3, 4, 5 and 6.",
+          "concept_ids": [
+            "cs.arrays"
+          ]
+        },
+        {
+          "quiz_id": "cs.arrays.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "When is the range [lo, hi) empty?",
+          "choices": [
+            "When lo = 0",
+            "When lo = hi",
+            "When hi = lo + 1",
+            "Never"
+          ],
+          "answer_index": 1,
+          "explanation": "It holds hi − lo items, which is 0 exactly when lo = hi.",
+          "concept_ids": [
+            "cs.arrays"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "cs.sorted_order",
+      "title": "Sorted order with duplicates",
+      "tier": 1,
+      "prerequisites": [
+        "cs.arrays"
+      ],
+      "dependents": [
+        "search.lower_bound"
+      ],
+      "taught_in": null,
+      "keywords": [
+        "sorted",
+        "ascending order",
+        "duplicates",
+        "sorted list"
+      ],
+      "remedial_bridge_summary": "A list is sorted in ascending order when every item is ≤ the next one. Equal items are allowed and always sit next to each other. To be sorted says nothing about gaps or distinct values.",
+      "remedial_resources": [
+        {
+          "title": "Introduction to Algorithms: 6.006, Lecture 3: Sorting",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6d1ae5278d02bbecb5c4428928b24194_MIT6_006S20_lec3.pdf",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "cs.sorted_order.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "Which list is in ascending sorted order?",
+          "choices": [
+            "[1, 3, 2]",
+            "[2, 2, 5]",
+            "[5, 4, 1]",
+            "[0, 2, 1, 3]"
+          ],
+          "answer_index": 1,
+          "explanation": "Each item is ≤ the next one. Repeated values are fine.",
+          "concept_ids": [
+            "cs.sorted_order"
+          ]
+        },
+        {
+          "quiz_id": "cs.sorted_order.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "In a sorted list, where are all the copies of one value?",
+          "choices": [
+            "Next to each other",
+            "At the two ends",
+            "Spread out evenly",
+            "Nowhere: copies are not allowed"
+          ],
+          "answer_index": 0,
+          "explanation": "Anything between two equal items must equal them too.",
+          "concept_ids": [
+            "cs.sorted_order"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "math.logarithms",
+      "title": "Base-2 logarithms as repeated halving",
+      "tier": 1,
+      "prerequisites": [],
+      "dependents": [
+        "search.halving_cost"
+      ],
+      "taught_in": null,
+      "keywords": [
+        "logarithm",
+        "log2",
+        "halving",
+        "powers of two"
+      ],
+      "remedial_bridge_summary": "log₂ n is the number of times you can halve n before reaching 1. Since 2¹⁰ = 1,024, ten halvings take you from about a thousand to one, and twenty take you from about a million.",
+      "remedial_resources": [
+        {
+          "title": "Introduction to Algorithms: 6.006, Lecture 3: Sorting",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6d1ae5278d02bbecb5c4428928b24194_MIT6_006S20_lec3.pdf",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "math.logarithms.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "What is log₂ 1,024?",
+          "choices": [
+            "8",
+            "10",
+            "32",
+            "512"
+          ],
+          "answer_index": 1,
+          "explanation": "2¹⁰ = 1,024.",
+          "concept_ids": [
+            "math.logarithms"
+          ]
+        },
+        {
+          "quiz_id": "math.logarithms.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "If n doubles, how does log₂ n change?",
+          "choices": [
+            "It doubles",
+            "It goes up by 1",
+            "It stays the same",
+            "It is squared"
+          ],
+          "answer_index": 1,
+          "explanation": "log₂(2n) = log₂ n + 1: one extra halving.",
+          "concept_ids": [
+            "math.logarithms"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "search.loop_invariant",
+      "title": "Loop invariants",
+      "tier": 2,
+      "prerequisites": [
+        "cs.arrays"
+      ],
+      "dependents": [
+        "search.lower_bound",
+        "search.midpoint_overflow"
+      ],
+      "taught_in": "L01",
+      "keywords": [
+        "loop invariant",
+        "invariant",
+        "holds before every iteration"
+      ],
+      "remedial_bridge_summary": "A loop invariant is a statement that is true before the loop starts and that every pass keeps true. When the loop ends, the invariant plus the exit condition tells you what you have computed. You prove a loop by checking three things: start, keep, finish.",
+      "remedial_resources": [
+        {
+          "title": "bisect — Array bisection algorithm",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "search.loop_invariant.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "When must a loop invariant be true?",
+          "choices": [
+            "Only after the loop ends",
+            "Before every pass and when the loop ends",
+            "Only during the first pass",
+            "Whenever the loop body is halfway through"
+          ],
+          "answer_index": 1,
+          "explanation": "It may break briefly inside the body, but must hold again by the next check.",
+          "concept_ids": [
+            "search.loop_invariant"
+          ]
+        },
+        {
+          "quiz_id": "search.loop_invariant.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "What else do you need, besides the invariant, to know the result?",
+          "choices": [
+            "The exit condition",
+            "The running time",
+            "The input size",
+            "The variable types"
+          ],
+          "answer_index": 0,
+          "explanation": "Invariant plus exit condition gives the final claim.",
+          "concept_ids": [
+            "search.loop_invariant"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "search.halving_cost",
+      "title": "The cost of halving",
+      "tier": 2,
+      "prerequisites": [
+        "cs.arrays",
+        "math.logarithms"
+      ],
+      "dependents": [
+        "search.insertion_cost"
+      ],
+      "taught_in": "L01",
+      "keywords": [
+        "binary search cost",
+        "number of probes",
+        "o(log n)",
+        "logarithmic time"
+      ],
+      "remedial_bridge_summary": "Each probe of a sorted range throws away about half of it. A range of n items therefore needs at most ⌊log₂ n⌋ + 1 probes: 10 for 1,000 items and 20 for 1,000,000.",
+      "remedial_resources": [
+        {
+          "title": "Introduction to Algorithms: 6.006, Lecture 3: Sorting",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6d1ae5278d02bbecb5c4428928b24194_MIT6_006S20_lec3.pdf",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "search.halving_cost.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "About how many probes does binary search need for 1,000,000 items?",
+          "choices": [
+            "20",
+            "1,000",
+            "500,000",
+            "100"
+          ],
+          "answer_index": 0,
+          "explanation": "2²⁰ ≈ 1,000,000, so at most 20 probes.",
+          "concept_ids": [
+            "search.halving_cost"
+          ]
+        },
+        {
+          "quiz_id": "search.halving_cost.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "The input grows from 1,000 to 2,000 items. How many extra probes?",
+          "choices": [
+            "1,000",
+            "About 1",
+            "About 10",
+            "0 in every case"
+          ],
+          "answer_index": 1,
+          "explanation": "Doubling n adds one halving.",
+          "concept_ids": [
+            "search.halving_cost"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "search.lower_bound",
+      "title": "Lower bound and upper bound",
+      "tier": 3,
+      "prerequisites": [
+        "cs.sorted_order",
+        "search.loop_invariant"
+      ],
+      "dependents": [
+        "search.insertion_cost",
+        "search.monotone_predicate"
+      ],
+      "taught_in": "L01",
+      "keywords": [
+        "lower bound",
+        "upper bound",
+        "bisect_left",
+        "bisect_right",
+        "insertion point"
+      ],
+      "remedial_bridge_summary": "The lower bound of x is the first index whose item is ≥ x. The upper bound is the first index whose item is > x. Both always exist, because n is a valid answer. All copies of x sit in [lower, upper), so upper − lower counts them.",
+      "remedial_resources": [
+        {
+          "title": "bisect — Array bisection algorithm",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "search.lower_bound.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "For [1, 3, 3, 5], what is the lower bound of 3?",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "answer_index": 1,
+          "explanation": "Index 1 holds the first item that is ≥ 3.",
+          "concept_ids": [
+            "search.lower_bound"
+          ]
+        },
+        {
+          "quiz_id": "search.lower_bound.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "For [1, 3, 3, 5], what is the lower bound of 9?",
+          "choices": [
+            "3",
+            "4",
+            "−1",
+            "It is undefined"
+          ],
+          "answer_index": 1,
+          "explanation": "No item is ≥ 9, so the answer is the length, 4.",
+          "concept_ids": [
+            "search.lower_bound"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "search.insertion_cost",
+      "title": "Searching versus inserting",
+      "tier": 3,
+      "prerequisites": [
+        "search.halving_cost",
+        "search.lower_bound"
+      ],
+      "dependents": [],
+      "taught_in": "L01",
+      "keywords": [
+        "insort",
+        "insertion cost",
+        "insert into a sorted list"
+      ],
+      "remedial_bridge_summary": "Finding where a new item belongs takes O(log n) comparisons. Putting it there in an array takes O(n) moves, because everything to its right shifts by one. The moves dominate.",
+      "remedial_resources": [
+        {
+          "title": "bisect — Array bisection algorithm",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "search.insertion_cost.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "What dominates the cost of inserting into a sorted array?",
+          "choices": [
+            "Finding the position",
+            "Shifting later items",
+            "Comparing keys",
+            "Reading the length"
+          ],
+          "answer_index": 1,
+          "explanation": "The shift is O(n); the search is only O(log n).",
+          "concept_ids": [
+            "search.insertion_cost"
+          ]
+        },
+        {
+          "quiz_id": "search.insertion_cost.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "Which workload suits a sorted array best?",
+          "choices": [
+            "Build once, search often",
+            "Insert constantly, search rarely",
+            "Delete from the front constantly",
+            "Insert and delete at random"
+          ],
+          "answer_index": 0,
+          "explanation": "Searches are cheap and the O(n) inserts are avoided.",
+          "concept_ids": [
+            "search.insertion_cost"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "search.midpoint_overflow",
+      "title": "Midpoint overflow",
+      "tier": 3,
+      "prerequisites": [
+        "search.loop_invariant"
+      ],
+      "dependents": [],
+      "taught_in": "L01",
+      "keywords": [
+        "midpoint overflow",
+        "integer overflow",
+        "low + high"
+      ],
+      "remedial_bridge_summary": "With 32-bit signed integers the largest value is 2³¹ − 1. Computing (low + high) / 2 can exceed it even when both indices are valid, and the sum wraps to a negative number. low + (high − low) / 2 gives the same midpoint and never leaves the range.",
+      "remedial_resources": [
+        {
+          "title": "Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken",
+          "url": "https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "search.midpoint_overflow.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "What is the largest 32-bit signed integer?",
+          "choices": [
+            "2³¹ − 1",
+            "2³²",
+            "2³⁰",
+            "2³² − 1"
+          ],
+          "answer_index": 0,
+          "explanation": "One bit holds the sign, which leaves 31 for the magnitude.",
+          "concept_ids": [
+            "search.midpoint_overflow"
+          ]
+        },
+        {
+          "quiz_id": "search.midpoint_overflow.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "Which midpoint is safe for any valid low ≤ high?",
+          "choices": [
+            "(low + high) / 2",
+            "low + (high − low) / 2",
+            "(low · high) / 2",
+            "high / 2"
+          ],
+          "answer_index": 1,
+          "explanation": "high − low is never larger than high, so nothing overflows.",
+          "concept_ids": [
+            "search.midpoint_overflow"
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "search.monotone_predicate",
+      "title": "Searching a monotone predicate",
+      "tier": 4,
+      "prerequisites": [
+        "search.lower_bound"
+      ],
+      "dependents": [],
+      "taught_in": "L02",
+      "keywords": [
+        "monotone predicate",
+        "binary search on the answer",
+        "first true"
+      ],
+      "remedial_bridge_summary": "Lower bound is a special case of a wider idea. Take any yes/no question that answers no up to some point and yes from then on. Binary search finds the first yes, even when there is no array at all.",
+      "remedial_resources": [
+        {
+          "title": "bisect — Array bisection algorithm",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "kind": "doc"
+        }
+      ],
+      "remedial_pop_questions": [
+        {
+          "quiz_id": "search.monotone_predicate.RQ1",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "Which pattern of answers can binary search handle?",
+          "choices": [
+            "no, no, yes, yes",
+            "no, yes, no, yes",
+            "yes, no, yes, yes",
+            "any pattern"
+          ],
+          "answer_index": 0,
+          "explanation": "The answer may change only once, from no to yes.",
+          "concept_ids": [
+            "search.monotone_predicate"
+          ]
+        },
+        {
+          "quiz_id": "search.monotone_predicate.RQ2",
+          "band": "remedial",
+          "type": "mcq",
+          "prompt": "For lower bound of x, which question is asked at index i?",
+          "choices": [
+            "Is a[i] = x?",
+            "Is a[i] ≥ x?",
+            "Is i ≥ x?",
+            "Is a[i] even?"
+          ],
+          "answer_index": 1,
+          "explanation": "In a sorted array the answers go from no to yes once.",
+          "concept_ids": [
+            "search.monotone_predicate"
+          ]
+        }
+      ]
+    }
+  ],
+  "propositions": [
+    {
+      "proposition_id": "P-search.partition_invariant",
+      "concept_id": "search.loop_invariant",
+      "claim_md": "Throughout a lower-bound search, every item left of lo is < x and every item from hi onward is ≥ x; when lo = hi, that index is the answer.",
+      "kind": "mechanism",
+      "premises": [],
+      "citations": [
+        {
+          "source_id": "R.web.python-bisect",
+          "title": "bisect — Array bisection algorithm",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "authors": "Python Software Foundation",
+          "section": "bisect_left",
+          "note": "The documentation states the same partition as the guarantee of the returned index."
+        }
+      ],
+      "taught_in": "L01"
+    },
+    {
+      "proposition_id": "P-search.log_probes",
+      "concept_id": "search.halving_cost",
+      "claim_md": "Keeping items sorted allows finds in O(log n), because every probe discards about half of the remaining range.",
+      "kind": "theorem",
+      "premises": [],
+      "citations": [
+        {
+          "source_id": "R.web.mit-6006-lec3",
+          "title": "Introduction to Algorithms: 6.006, Lecture 3: Sorting",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6d1ae5278d02bbecb5c4428928b24194_MIT6_006S20_lec3.pdf",
+          "authors": "Erik Demaine, Jason Ku & Justin Solomon",
+          "year": 2020,
+          "section": "Set Interface (L03-L08)",
+          "note": "Sorted arrays speed up finds through binary search."
+        }
+      ],
+      "taught_in": "L01"
+    },
+    {
+      "proposition_id": "P-search.lower_upper_split",
+      "concept_id": "search.lower_bound",
+      "claim_md": "The lower bound separates items < x from items ≥ x, and the upper bound separates items ≤ x from items > x.",
+      "kind": "definition",
+      "premises": [
+        "P-search.partition_invariant"
+      ],
+      "citations": [
+        {
+          "source_id": "R.web.python-bisect",
+          "title": "bisect — Array bisection algorithm",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "authors": "Python Software Foundation",
+          "section": "bisect_left and bisect_right",
+          "note": "Compare the two partition guarantees side by side."
+        }
+      ],
+      "taught_in": "L01"
+    },
+    {
+      "proposition_id": "P-search.insert_is_linear",
+      "concept_id": "search.insertion_cost",
+      "claim_md": "Inserting into a sorted array is O(n) overall, because shifting items dominates the O(log n) search.",
+      "kind": "tradeoff",
+      "premises": [
+        "P-search.log_probes"
+      ],
+      "citations": [
+        {
+          "source_id": "R.web.python-bisect",
+          "title": "bisect — Array bisection algorithm",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "authors": "Python Software Foundation",
+          "section": "Performance Notes",
+          "note": "Why insort is linear even though its search is logarithmic."
+        }
+      ],
+      "taught_in": "L01"
+    },
+    {
+      "proposition_id": "P-search.midpoint_wraps",
+      "concept_id": "search.midpoint_overflow",
+      "claim_md": "With 32-bit signed indices, (low + high) / 2 can wrap to a negative index once an array has about 2³⁰ items or more; low + (high − low) / 2 cannot.",
+      "kind": "mechanism",
+      "premises": [
+        "P-search.partition_invariant"
+      ],
+      "citations": [
+        {
+          "source_id": "R.web.bloch-binary-search",
+          "title": "Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken",
+          "url": "https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/",
+          "authors": "Joshua Bloch",
+          "year": 2006,
+          "section": "Whole post (no numbered sections)",
+          "note": "The bug, when it appears, and the corrected midpoint."
+        }
+      ],
+      "taught_in": "L01"
+    }
+  ]
+}

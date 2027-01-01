@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "course_id": "example-reliable-search",
+  "generated_date": "2027-01-01",
+  "verification_policy": "Every URL cited in a lecture or in concept_graph.json is listed here, with how and when it was checked.",
+  "counts": {
+    "total": 3,
+    "book": 0,
+    "doc": 3,
+    "paper": 0,
+    "playlist": 0,
+    "repo": 0,
+    "video": 0,
+    "used_by_course": 3
+  },
+  "sources": [
+    {
+      "source_id": "R.web.python-bisect",
+      "url": "https://docs.python.org/3/library/bisect.html",
+      "title": "bisect — Array bisection algorithm",
+      "kind": "doc",
+      "authors": "Python Software Foundation",
+      "verification": "Page content read on 2027-01-01 and compared with the title, authors and cited sections",
+      "used_in": [
+        "L01",
+        "concept_graph"
+      ]
+    },
+    {
+      "source_id": "R.web.bloch-binary-search",
+      "url": "https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/",
+      "title": "Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken",
+      "kind": "doc",
+      "authors": "Joshua Bloch",
+      "year": 2006,
+      "verification": "Page content read on 2027-01-01 and compared with the title, authors and cited sections",
+      "used_in": [
+        "L01",
+        "concept_graph"
+      ]
+    },
+    {
+      "source_id": "R.web.mit-6006-lec3",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6d1ae5278d02bbecb5c4428928b24194_MIT6_006S20_lec3.pdf",
+      "title": "Introduction to Algorithms: 6.006, Lecture 3: Sorting",
+      "kind": "doc",
+      "authors": "Erik Demaine, Jason Ku & Justin Solomon",
+      "year": 2020,
+      "verification": "Page content read on 2027-01-01 and compared with the title, authors and cited sections",
+      "used_in": [
+        "L01",
+        "concept_graph"
+      ]
+    }
+  ]
+}
