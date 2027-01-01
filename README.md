@@ -8,8 +8,10 @@ course, so anything you build opens in the same places.
 This repository is two things at once:
 
 - **A working example.** *Reliable Search* has one fully written two-hour lecture
-  with a runnable lab, and one planned lecture. Mount it in Learning Studio to see
-  how each part looks to a learner.
+  with a runnable lab, and one planned lecture. Clone this repository and mount the
+  folder as a local course to see how each part looks to a learner. Mounting it by
+  URL does not work, because this repository uses SHA-256 object ids (see
+  [Publish](docs/AUTHORING.md#6-publish)).
 - **The tools to make your own.** One script creates a course, one checks it, and
   one writes its catalog entry.
 

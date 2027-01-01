@@ -124,9 +124,13 @@ carries the same information as the picture.
 
 1. Add a `LICENSE`, set `version` to `1.0.0`, and run
    `python tools/validate_course.py --labs --release`.
-2. Push to any Git host. Do not rewrite published history, because learners pin
+2. Use a repository with SHA-1 object ids. `git rev-parse --show-object-format`
+   **must** print `sha1`. Learning Studio mounts a course by URL as a submodule of the
+   learner's SHA-1 repository, and Git cannot mix the two. The format is fixed when a
+   repository is created, so check it before the first push.
+3. Push to any Git host. Do not rewrite published history, because learners pin
    commits.
-3. To list the course, run `tools/catalog_entry.py` and add the result to
+4. To list the course, run `tools/catalog_entry.py` and add the result to
    `catalog.json` in the [catalog](https://github.com/learning-studio-app/catalog).
 
 After that, change a lecture's `version` whenever its segments change.
