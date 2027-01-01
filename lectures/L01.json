@@ -1,0 +1,896 @@
+{
+  "schema_version": 1,
+  "course_id": "example-reliable-search",
+  "lecture_id": "L01",
+  "number": 1,
+  "version": "1.0.0",
+  "status": "full",
+  "phase_id": "P1",
+  "title": "Binary search you can prove: invariants, bounds and a famous overflow",
+  "short_title": "Binary search you can prove",
+  "subtitle": "One loop invariant that gives you the code, the cost and the edge cases",
+  "expected_tier": 2,
+  "duration_min": 120,
+  "summary": "Derive binary search from a loop invariant, count its probes, return useful answers for missing and repeated values, and reproduce the midpoint overflow that sat in real libraries for years.",
+  "builds_on": {
+    "lecture_ids": [],
+    "math": "Assumes only base-2 logarithms.",
+    "mental_model": "Starts from reading a list one item at a time.",
+    "codebase": "Starts the course codebase with `labs/lecture_01/exercises.py`."
+  },
+  "feeds_into": {
+    "lecture_id": "L02",
+    "handoff_md": "L02 replaces the comparison `a[i] ≥ x` with any yes/no question that flips once, and keeps the same loop."
+  },
+  "objectives": [
+    {
+      "objective_id": "L01.O1",
+      "bloom": "apply",
+      "text": "Derive a binary search from its loop invariant and explain every `+ 1`.",
+      "concept_ids": [
+        "search.loop_invariant"
+      ]
+    },
+    {
+      "objective_id": "L01.O2",
+      "bloom": "analyze",
+      "text": "Predict the worst-case number of probes for a given input size.",
+      "concept_ids": [
+        "search.halving_cost"
+      ]
+    },
+    {
+      "objective_id": "L01.O3",
+      "bloom": "apply",
+      "text": "Use lower and upper bounds to answer membership, count and position questions.",
+      "concept_ids": [
+        "search.lower_bound",
+        "search.insertion_cost"
+      ]
+    },
+    {
+      "objective_id": "L01.O4",
+      "bloom": "evaluate",
+      "text": "Find and fix arithmetic that breaks a correct algorithm on fixed-width integers.",
+      "concept_ids": [
+        "search.midpoint_overflow"
+      ]
+    }
+  ],
+  "teaches": [
+    "search.loop_invariant",
+    "search.halving_cost",
+    "search.lower_bound",
+    "search.insertion_cost",
+    "search.midpoint_overflow"
+  ],
+  "previews": [],
+  "reviews": [
+    "cs.sorted_order",
+    "math.logarithms"
+  ],
+  "assumes": [
+    "cs.arrays",
+    "cs.sorted_order",
+    "math.logarithms"
+  ],
+  "time_budget_min": {
+    "break": 3,
+    "diagram": 4,
+    "exercise": 47,
+    "paper": 11,
+    "quiz": 18,
+    "reading": 34,
+    "recap": 3
+  },
+  "quiz_bands": {
+    "baseline": 6,
+    "remedial": 2,
+    "stretch": 2
+  },
+  "lab": {
+    "title": "labs/lecture_01 (trace, probes, bounds, midpoint)",
+    "deliverable": "The four test classes (`TraceTest`, `ProbeTest`, `BoundsTest`, `MidpointTest`) pass against your code.",
+    "starter_status": "bundled_runnable"
+  },
+  "segments": [
+    {
+      "segment_id": "L01.S01",
+      "order": 1,
+      "start_min": 0,
+      "duration_min": 3,
+      "kind": "reading",
+      "title": "Orientation: one loop, four promises",
+      "tier": 2,
+      "objective_ids": [],
+      "concept_ids": [],
+      "content": {
+        "body_md": "**Welcome.** Binary search is about ten lines long, and it is famous for being written wrongly. In two hours you will write a version you can defend line by line.\n\n1. *Why is it correct?* (a loop invariant)\n2. *How fast is it?* (counting halvings)\n3. *What does it return when the item is missing or repeated?* (lower and upper bounds)\n4. *Where does correct-looking code still break?* (the midpoint)\n\n**Plan.** Invariant (0:00–0:31) → cost (0:31–0:55) → break → bounds (0:58–1:31) → overflow (1:31–1:57) → recap."
+      },
+      "tutor_context": "Learner is reading the lecture map. No technical content yet."
+    },
+    {
+      "segment_id": "L01.S02",
+      "order": 2,
+      "start_min": 3,
+      "duration_min": 6,
+      "kind": "reading",
+      "title": "What a search should promise",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "cs.arrays",
+        "cs.sorted_order"
+      ],
+      "content": {
+        "body_md": "Start with the contract, not the code. We are given a list `a` in ascending order and a value `x`. A vague promise such as \"find x\" leaves two questions open: what if `x` is missing, and what if it appears three times?\n\nHere is a promise with no gaps:\n\n**Return the first index `i` with `a[i] ≥ x`, or `len(a)` if there is none.**\n\nThis always has exactly one answer. For `a = [1, 3, 3, 5]`:\n\n- `x = 3` gives 1, the first of two copies.\n- `x = 4` gives 3, the place where 4 would go.\n- `x = 9` gives 4, one past the end.\n\nWe write ranges as `[lo, hi)`: `lo` is included and `hi` is not. Such a range holds `hi − lo` items and is empty when `lo = hi`."
+      },
+      "tutor_context": "The lower-bound contract: first index with a[i] ≥ x, or len(a). Half-open ranges."
+    },
+    {
+      "segment_id": "L01.S03",
+      "order": 3,
+      "start_min": 9,
+      "duration_min": 4,
+      "kind": "diagram",
+      "title": "The picture to keep in your head",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant"
+      ],
+      "content": {
+        "media_id": "L01.M1",
+        "notes_md": "Three zones: settled and too small on the left, settled and large enough on the right, unknown in the middle. Every pass shrinks the middle zone."
+      },
+      "tutor_context": "Diagram of three zones: a[:lo] < x, unknown [lo, hi), a[hi:] ≥ x.",
+      "prediction": {
+        "prompt_md": "Before looking: halfway through a search, what do you already know for certain about the items to the left of `lo`, and about the items from `hi` onward?",
+        "hint_md": "We moved `lo` past an item only after comparing it with `x`.",
+        "expected_key_idea_md": "Everything left of `lo` is < x, and everything from `hi` onward is ≥ x. Only the items in between are unknown."
+      },
+      "proposition_ids": [
+        "P-search.partition_invariant"
+      ]
+    },
+    {
+      "segment_id": "L01.S04",
+      "order": 4,
+      "start_min": 13,
+      "duration_min": 8,
+      "kind": "reading",
+      "title": "Let the invariant write the code",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant"
+      ],
+      "content": {
+        "body_md": "The picture is a **loop invariant**: a statement that is true before the first pass and that every pass keeps true.\n\n**Every item in `a[:lo]` is < x, and every item in `a[hi:]` is ≥ x.**\n\n**Start.** With `lo = 0` and `hi = len(a)` both zones are empty, so the statement is true.\n\n**Keep.** Look at the item in the middle.\n\n- If `a[mid] < x`, then everything up to and including `mid` is < x. Set `lo = mid + 1`.\n- Otherwise everything from `mid` onward is ≥ x. Set `hi = mid`.\n\n**Finish.** The loop stops when `lo = hi`. Nothing is unknown, so `lo` is the first index with an item ≥ x.\n\n```python\ndef lower_bound(a, x):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = lo + (hi - lo) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```\n\nThe `+ 1` is not a guess. It appears on the side where `mid` itself has been ruled out. Since `lo ≤ mid < hi`, both branches make the range strictly smaller, so the loop must end."
+      },
+      "tutor_context": "Start, keep, finish proof of lower_bound, and why mid + 1 appears only on the left branch.",
+      "proposition_ids": [
+        "P-search.partition_invariant"
+      ]
+    },
+    {
+      "segment_id": "L01.S05",
+      "order": 5,
+      "start_min": 21,
+      "duration_min": 4,
+      "kind": "quiz",
+      "title": "Check: the invariant",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant"
+      ],
+      "content": {
+        "quiz_ids": [
+          "L01.Q01",
+          "L01.Q02"
+        ]
+      },
+      "tutor_context": "Two baseline questions on what the invariant says and why the range shrinks."
+    },
+    {
+      "segment_id": "L01.S06",
+      "order": 6,
+      "start_min": 25,
+      "duration_min": 6,
+      "kind": "exercise",
+      "title": "Exercise 1: trace the loop by hand",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant"
+      ],
+      "content": {
+        "exercise_id": "L01.EX1"
+      },
+      "tutor_context": "Learner writes search_trace, which records (lo, hi) before each check."
+    },
+    {
+      "segment_id": "L01.S07",
+      "order": 7,
+      "start_min": 31,
+      "duration_min": 8,
+      "kind": "reading",
+      "title": "How many probes does it take?",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O2"
+      ],
+      "concept_ids": [
+        "search.halving_cost",
+        "math.logarithms"
+      ],
+      "content": {
+        "body_md": "A **probe** is one look at `a[mid]`. Each probe leaves at most half of the range, rounded down.\n\nStart with n unknown items. After k probes at most `n / 2ᵏ` remain. The search ends when none remain, so the worst case is\n\n**probes(n) = ⌊log₂ n⌋ + 1 for n ≥ 1, and probes(0) = 0.**\n\n- 1 item: 1 probe\n- 7 items: 3 probes\n- 8 items: 4 probes\n- 1,000,000 items: 20 probes\n\nThe jump from 7 to 8 is worth a pause. With 7 items the middle one splits the rest 3 and 3. With 8, one side keeps 4.\n\nIn Python, `n.bit_length()` is exactly this number, with no rounding error from floating-point logarithms."
+      },
+      "tutor_context": "Worst-case probe count ⌊log₂ n⌋ + 1 and its link to bit_length.",
+      "prediction": {
+        "prompt_md": "Before reading on: a sorted list of 1,000 items needs at most 10 probes. Roughly how many does a list of 1,000,000 items need?",
+        "hint_md": "How many times do you have to double 1,000 to reach 1,000,000?",
+        "expected_key_idea_md": "About 20. Multiplying n by 1,000 ≈ 2¹⁰ adds only about 10 probes."
+      },
+      "proposition_ids": [
+        "P-search.log_probes"
+      ]
+    },
+    {
+      "segment_id": "L01.S08",
+      "order": 8,
+      "start_min": 39,
+      "duration_min": 12,
+      "kind": "exercise",
+      "title": "Exercise 2: count probes and check the bound",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O2"
+      ],
+      "concept_ids": [
+        "search.halving_cost"
+      ],
+      "content": {
+        "exercise_id": "L01.EX2"
+      },
+      "tutor_context": "Learner implements max_probes and compares it with measured probes."
+    },
+    {
+      "segment_id": "L01.S09",
+      "order": 9,
+      "start_min": 51,
+      "duration_min": 4,
+      "kind": "quiz",
+      "title": "Check: the cost of halving",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O2"
+      ],
+      "concept_ids": [
+        "search.halving_cost"
+      ],
+      "content": {
+        "quiz_ids": [
+          "L01.Q03",
+          "L01.Q04"
+        ]
+      },
+      "tutor_context": "Baseline questions on probe counts."
+    },
+    {
+      "segment_id": "L01.S10",
+      "order": 10,
+      "start_min": 55,
+      "duration_min": 3,
+      "kind": "break",
+      "title": "Break: step away, then ask one question",
+      "tier": 2,
+      "objective_ids": [],
+      "concept_ids": [],
+      "content": {
+        "body_md": "Three minutes away from the screen. When you come back, ask the tutor about the one line of `lower_bound` you trust least."
+      },
+      "tutor_context": "Break. Learner is encouraged to ask one open question."
+    },
+    {
+      "segment_id": "L01.S11",
+      "order": 11,
+      "start_min": 58,
+      "duration_min": 9,
+      "kind": "reading",
+      "title": "Two boundaries for repeated values",
+      "tier": 3,
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.lower_bound",
+        "search.insertion_cost"
+      ],
+      "content": {
+        "body_md": "Lower bound finds the **first** item ≥ x. Its twin, **upper bound**, finds the first item > x. Only one comparison changes:\n\n- lower bound goes right when `a[mid] < x`\n- upper bound goes right when `a[mid] ≤ x`\n\nFor `a = [1, 3, 3, 5]` and `x = 3` the bounds are 1 and 3. All copies of `x` sit in `[1, 3)`.\n\nThree answers now cost two searches or fewer:\n\n- **Is x present?** `i < len(a)` and `a[i] == x`, where `i` is the lower bound. Check the length first.\n- **How many copies?** upper − lower.\n- **Where would x go?** At either bound. Lower puts it before equal items, and upper puts it after them.\n\n**A caution about inserting.** Finding the place takes O(log n) comparisons, but making room in an array moves up to n items. Searching a sorted array is cheap. Keeping it sorted under constant inserts is not."
+      },
+      "tutor_context": "Lower versus upper bound, membership, counting copies, and O(n) insertion.",
+      "proposition_ids": [
+        "P-search.lower_upper_split",
+        "P-search.insert_is_linear"
+      ]
+    },
+    {
+      "segment_id": "L01.S12",
+      "order": 12,
+      "start_min": 67,
+      "duration_min": 14,
+      "kind": "exercise",
+      "title": "Exercise 3: both bounds, and a count",
+      "tier": 3,
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.lower_bound"
+      ],
+      "content": {
+        "exercise_id": "L01.EX3"
+      },
+      "tutor_context": "Learner implements lower_bound, upper_bound and count_equal without bisect."
+    },
+    {
+      "segment_id": "L01.S13",
+      "order": 13,
+      "start_min": 81,
+      "duration_min": 5,
+      "kind": "paper",
+      "title": "Read the source: Python’s bisect module",
+      "tier": 3,
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.lower_bound",
+        "search.insertion_cost"
+      ],
+      "content": {
+        "excerpt_md": "**In our words:** `bisect_left` returns the index that splits the list into items < x and items ≥ x. `bisect_right` splits it into items ≤ x and items > x. These are our lower and upper bounds under other names.\n\n**On cost:** the module also offers `insort` functions. The documentation warns that they take linear time, because the insertion outweighs the logarithmic search.\n\n**Use it.** In real Python code, call `bisect`. You wrote your own today so that you can read its contract and use it correctly.",
+        "attribution": "Python Software Foundation, bisect — Array bisection algorithm, Performance Notes. Paraphrased, not quoted.",
+        "resource_id": "R.web.python-bisect",
+        "section": "Performance Notes"
+      },
+      "tutor_context": "Paraphrase of the bisect documentation: partition guarantees and O(n) insort.",
+      "proposition_ids": [
+        "P-search.lower_upper_split",
+        "P-search.insert_is_linear"
+      ]
+    },
+    {
+      "segment_id": "L01.S14",
+      "order": 14,
+      "start_min": 86,
+      "duration_min": 5,
+      "kind": "quiz",
+      "title": "Check: bounds and duplicates",
+      "tier": 3,
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.lower_bound",
+        "search.insertion_cost"
+      ],
+      "content": {
+        "quiz_ids": [
+          "L01.Q05",
+          "L01.Q06",
+          "L01.Q07"
+        ]
+      },
+      "tutor_context": "Questions on bounds with duplicates, missing items and insertion cost."
+    },
+    {
+      "segment_id": "L01.S15",
+      "order": 15,
+      "start_min": 91,
+      "duration_min": 6,
+      "kind": "paper",
+      "title": "The bug that survived for decades",
+      "tier": 3,
+      "objective_ids": [
+        "L01.O4"
+      ],
+      "concept_ids": [
+        "search.midpoint_overflow"
+      ],
+      "content": {
+        "excerpt_md": "**In our words:** Joshua Bloch describes a bug in the binary search he had written for the Java library. The line that computes the midpoint adds the two indices first. Once an array has about 2³⁰ items or more, that sum can pass the largest 32-bit signed integer, 2³¹ − 1. It wraps to a negative number, and the lookup fails.\n\n**The fix:** compute `low + (high − low) / 2`. It gives the same midpoint, and no intermediate value is larger than `high`.\n\n**What it teaches:** our invariant proof was about mathematical integers. A proof covers only the machine it describes. Python integers do not overflow, but NumPy, Java, C and Rust indices can.",
+        "attribution": "Joshua Bloch, Google Research Blog, 2 June 2006. Paraphrased, not quoted.",
+        "resource_id": "R.web.bloch-binary-search"
+      },
+      "tutor_context": "Paraphrase of Bloch (2006): the midpoint sum overflows a 32-bit int.",
+      "prediction": {
+        "prompt_md": "Before reading: `mid = (low + high) / 2` uses two valid array indices. How could this line alone crash a correct binary search in Java or C?",
+        "hint_md": "What is the largest value a 32-bit signed integer can hold?",
+        "expected_key_idea_md": "The sum can exceed 2³¹ − 1 before the division. It wraps to a negative number, which is not a valid index."
+      },
+      "proposition_ids": [
+        "P-search.midpoint_wraps"
+      ]
+    },
+    {
+      "segment_id": "L01.S16",
+      "order": 16,
+      "start_min": 97,
+      "duration_min": 15,
+      "kind": "exercise",
+      "title": "Exercise 4: reproduce the overflow, then fix it",
+      "tier": 3,
+      "objective_ids": [
+        "L01.O4"
+      ],
+      "concept_ids": [
+        "search.midpoint_overflow"
+      ],
+      "content": {
+        "exercise_id": "L01.EX4"
+      },
+      "tutor_context": "Learner simulates 32-bit wrap-around, shows the broken midpoint and writes the safe one."
+    },
+    {
+      "segment_id": "L01.S17",
+      "order": 17,
+      "start_min": 112,
+      "duration_min": 5,
+      "kind": "quiz",
+      "title": "Check: where correct code still breaks",
+      "tier": 3,
+      "objective_ids": [
+        "L01.O1",
+        "L01.O4"
+      ],
+      "concept_ids": [
+        "search.midpoint_overflow",
+        "search.loop_invariant"
+      ],
+      "content": {
+        "quiz_ids": [
+          "L01.Q08",
+          "L01.Q09",
+          "L01.Q10"
+        ]
+      },
+      "tutor_context": "Final questions on overflow and on finding a faulty branch."
+    },
+    {
+      "segment_id": "L01.S18",
+      "order": 18,
+      "start_min": 117,
+      "duration_min": 3,
+      "kind": "recap",
+      "title": "Recap and the bridge to Lecture 2",
+      "tier": 2,
+      "objective_ids": [
+        "L01.O1",
+        "L01.O2",
+        "L01.O3",
+        "L01.O4"
+      ],
+      "concept_ids": [],
+      "content": {
+        "body_md": "**What you can now do.**\n\n- State an invariant and use it to write a loop with no guessed `+ 1`.\n- Say why a million items need only 20 probes.\n- Return a useful answer for missing and repeated values.\n- Spot arithmetic that is right on paper and wrong in 32 bits.\n\n**Next: Lecture 2** drops the array. Any yes/no question that flips once can be searched the same way."
+      },
+      "tutor_context": "Recap of four skills and a preview of monotone predicates."
+    }
+  ],
+  "media": [
+    {
+      "media_id": "L01.M1",
+      "kind": "diagram",
+      "title": "The three zones of a binary search",
+      "file": "lecture_01/l01_search_invariant.png",
+      "alt": "Diagram. A sorted list, 1 3 4 7 9 12 15 18 21 24, searched for x = 15. The left zone, up to lo = 6, holds items known to be less than 15. The right zone, from hi = 8 onward, holds items known to be at least 15. The items between lo and hi are still unknown."
+    }
+  ],
+  "resources": [
+    {
+      "resource_id": "R.web.python-bisect",
+      "kind": "doc",
+      "title": "bisect — Array bisection algorithm",
+      "url": "https://docs.python.org/3/library/bisect.html",
+      "authors": "Python Software Foundation",
+      "verified": true
+    },
+    {
+      "resource_id": "R.web.bloch-binary-search",
+      "kind": "doc",
+      "title": "Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken",
+      "url": "https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/",
+      "authors": "Joshua Bloch",
+      "verified": true
+    },
+    {
+      "resource_id": "R.web.mit-6006-lec3",
+      "kind": "doc",
+      "title": "Introduction to Algorithms: 6.006, Lecture 3: Sorting",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/6d1ae5278d02bbecb5c4428928b24194_MIT6_006S20_lec3.pdf",
+      "authors": "Erik Demaine, Jason Ku & Justin Solomon",
+      "verified": true
+    }
+  ],
+  "exercises": [
+    {
+      "exercise_id": "L01.EX1",
+      "title": "Trace the loop by hand",
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant"
+      ],
+      "est_min": 6,
+      "homework_min": 0,
+      "difficulty": "warm-up",
+      "starter_status": "bundled_runnable",
+      "test_class": "TraceTest",
+      "functions": [
+        "search_trace"
+      ],
+      "stretch_functions": [],
+      "brief_md": "Write `search_trace(a, x)`. It returns the list of `(lo, hi)` pairs seen at each check of `lo < hi`, including the last one where they are equal.",
+      "hints_md": "- Record the pair before you test it.\n- Work out `[1, 3, 3, 5]` with `x = 3` on paper first.",
+      "done_when_md": "`TraceTest` passes with `LAB_STARTER=1`. Every trace starts at `(0, len(a))` and ends with two equal numbers.",
+      "starter_file": "labs/lecture_01/exercises.py",
+      "test_file": "labs/lecture_01/lab_test.py",
+      "test_command": "LAB_STARTER=1 python -m pytest lab_test.py::TraceTest",
+      "test_command_cwd": "labs/lecture_01"
+    },
+    {
+      "exercise_id": "L01.EX2",
+      "title": "Count probes",
+      "objective_ids": [
+        "L01.O2"
+      ],
+      "concept_ids": [
+        "search.halving_cost"
+      ],
+      "est_min": 12,
+      "homework_min": 0,
+      "difficulty": "core",
+      "starter_status": "bundled_runnable",
+      "test_class": "ProbeTest",
+      "functions": [
+        "max_probes",
+        "count_probes"
+      ],
+      "stretch_functions": [],
+      "brief_md": "Write `max_probes(n)`, the worst case for n items, and `count_probes(a, x)`, the number of probes a real search makes. Check that the second never exceeds the first.",
+      "hints_md": "- Avoid floating-point logarithms.\n- `n.bit_length()` may help.",
+      "done_when_md": "`ProbeTest` passes with `LAB_STARTER=1`, and `max_probes(1_000_000)` is 20.",
+      "starter_file": "labs/lecture_01/exercises.py",
+      "test_file": "labs/lecture_01/lab_test.py",
+      "test_command": "LAB_STARTER=1 python -m pytest lab_test.py::ProbeTest",
+      "test_command_cwd": "labs/lecture_01"
+    },
+    {
+      "exercise_id": "L01.EX3",
+      "title": "Both bounds, and a count",
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.lower_bound"
+      ],
+      "est_min": 14,
+      "homework_min": 0,
+      "difficulty": "core",
+      "starter_status": "bundled_runnable",
+      "test_class": "BoundsTest",
+      "functions": [
+        "lower_bound",
+        "upper_bound",
+        "count_equal"
+      ],
+      "stretch_functions": [],
+      "brief_md": "Write `lower_bound` and `upper_bound` without importing `bisect`. Then write `count_equal` with two searches and no loop of its own.",
+      "hints_md": "- Only one comparison differs between the two bounds.\n- Try an empty list and a list of equal items.",
+      "done_when_md": "`BoundsTest` passes with `LAB_STARTER=1`. It compares your answers with `bisect` on every small list.",
+      "starter_file": "labs/lecture_01/exercises.py",
+      "test_file": "labs/lecture_01/lab_test.py",
+      "test_command": "LAB_STARTER=1 python -m pytest lab_test.py::BoundsTest",
+      "test_command_cwd": "labs/lecture_01"
+    },
+    {
+      "exercise_id": "L01.EX4",
+      "title": "Reproduce the overflow, then fix it",
+      "objective_ids": [
+        "L01.O4"
+      ],
+      "concept_ids": [
+        "search.midpoint_overflow"
+      ],
+      "est_min": 15,
+      "homework_min": 0,
+      "difficulty": "core",
+      "starter_status": "bundled_runnable",
+      "test_class": "MidpointTest",
+      "functions": [
+        "to_int32",
+        "broken_midpoint",
+        "safe_midpoint"
+      ],
+      "stretch_functions": [],
+      "brief_md": "Python integers never overflow, so first write `to_int32(n)`, which wraps a number the way 32-bit signed arithmetic does. Use it after every operation in `broken_midpoint` and `safe_midpoint`.",
+      "hints_md": "- Keep the low 32 bits, then subtract 2³² if the result is 2³¹ or more.\n- All indices are non-negative, so `//` and truncating division agree until the sum wraps.",
+      "done_when_md": "`MidpointTest` passes with `LAB_STARTER=1`, and `broken_midpoint(2**30, 2**30)` is negative.",
+      "starter_file": "labs/lecture_01/exercises.py",
+      "test_file": "labs/lecture_01/lab_test.py",
+      "test_command": "LAB_STARTER=1 python -m pytest lab_test.py::MidpointTest",
+      "test_command_cwd": "labs/lecture_01"
+    }
+  ],
+  "quizzes": [
+    {
+      "quiz_id": "L01.Q01",
+      "band": "baseline",
+      "type": "mcq",
+      "segment_id": "L01.S05",
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant"
+      ],
+      "prompt": "In `lower_bound`, what is always true of the items in `a[hi:]`?",
+      "choices": [
+        "They are all < x",
+        "They have not been looked at",
+        "They are all ≥ x",
+        "They all equal x"
+      ],
+      "answer_index": 2,
+      "explanation": "`hi` moves left only to an index whose item is ≥ x, and the list is sorted, so everything after it is ≥ x too.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q02",
+      "band": "baseline",
+      "type": "mcq",
+      "segment_id": "L01.S05",
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant"
+      ],
+      "prompt": "You replace `lo = mid + 1` with `lo = mid`. What goes wrong?",
+      "choices": [
+        "The loop can run forever",
+        "It returns the last copy of x",
+        "It skips the answer",
+        "Nothing; it is only slower"
+      ],
+      "answer_index": 0,
+      "explanation": "When `hi = lo + 1`, `mid` equals `lo`. Setting `lo = mid` changes nothing, so the range never shrinks.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q03",
+      "band": "baseline",
+      "type": "mcq",
+      "segment_id": "L01.S09",
+      "objective_ids": [
+        "L01.O2"
+      ],
+      "concept_ids": [
+        "search.halving_cost"
+      ],
+      "prompt": "What is the worst-case number of probes for 7 sorted items?",
+      "choices": [
+        "7",
+        "3",
+        "4",
+        "2"
+      ],
+      "answer_index": 1,
+      "explanation": "⌊log₂ 7⌋ + 1 = 3. Each probe leaves 3, then 1, then 0 items.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q04",
+      "band": "remedial",
+      "type": "mcq",
+      "segment_id": "L01.S09",
+      "objective_ids": [
+        "L01.O2"
+      ],
+      "concept_ids": [
+        "search.halving_cost",
+        "math.logarithms"
+      ],
+      "prompt": "A sorted list doubles in length. What happens to the worst-case number of probes?",
+      "choices": [
+        "It doubles",
+        "It is squared",
+        "It stays the same",
+        "It goes up by one"
+      ],
+      "answer_index": 3,
+      "explanation": "One extra halving brings the doubled list back to its old size.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q05",
+      "band": "baseline",
+      "type": "mcq",
+      "segment_id": "L01.S14",
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.lower_bound"
+      ],
+      "prompt": "For `a = [2, 4, 4, 4, 9]`, what are the lower and upper bounds of 4?",
+      "choices": [
+        "1 and 4",
+        "1 and 3",
+        "2 and 4",
+        "0 and 5"
+      ],
+      "answer_index": 0,
+      "explanation": "Index 1 holds the first item ≥ 4 and index 4 holds the first item > 4. Their difference is the count, 3.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q06",
+      "band": "remedial",
+      "type": "mcq",
+      "segment_id": "L01.S14",
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.lower_bound"
+      ],
+      "prompt": "For the same list, what is the lower bound of 10?",
+      "choices": [
+        "−1",
+        "4",
+        "5",
+        "There is no answer"
+      ],
+      "answer_index": 2,
+      "explanation": "No item is ≥ 10, so the contract returns the length of the list.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q07",
+      "band": "baseline",
+      "type": "mcq",
+      "segment_id": "L01.S14",
+      "objective_ids": [
+        "L01.O3"
+      ],
+      "concept_ids": [
+        "search.insertion_cost"
+      ],
+      "prompt": "Why is inserting into a sorted array O(n) even with binary search?",
+      "choices": [
+        "The search is really O(n)",
+        "Later items must shift by one",
+        "The array has to be sorted again",
+        "Comparisons get slower"
+      ],
+      "answer_index": 1,
+      "explanation": "The search takes O(log n), but making room can move every item after the insertion point.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q08",
+      "band": "baseline",
+      "type": "mcq",
+      "segment_id": "L01.S17",
+      "objective_ids": [
+        "L01.O4"
+      ],
+      "concept_ids": [
+        "search.midpoint_overflow"
+      ],
+      "prompt": "With 32-bit signed indices, which midpoint is safe for every valid `low ≤ high`?",
+      "choices": [
+        "`(low + high) / 2`",
+        "`low / 2 + high`",
+        "`(low + high + 1) / 2`",
+        "`low + (high − low) / 2`"
+      ],
+      "answer_index": 3,
+      "explanation": "`high − low` cannot exceed `high`, so neither the difference nor the final sum overflows.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q09",
+      "band": "stretch",
+      "type": "mcq",
+      "segment_id": "L01.S17",
+      "objective_ids": [
+        "L01.O4"
+      ],
+      "concept_ids": [
+        "search.midpoint_overflow",
+        "search.loop_invariant"
+      ],
+      "prompt": "Our proof shows that `lower_bound` is correct. Why did the same proof not protect the Java version?",
+      "choices": [
+        "The proof has a gap",
+        "Java arrays are not sorted",
+        "It assumed integers of unlimited size",
+        "Invariants work only in Python"
+      ],
+      "answer_index": 2,
+      "explanation": "The proof reasons about mathematical integers. Fixed-width arithmetic breaks that assumption, so the code no longer matches the proof.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    },
+    {
+      "quiz_id": "L01.Q10",
+      "band": "stretch",
+      "type": "mcq",
+      "segment_id": "L01.S17",
+      "objective_ids": [
+        "L01.O1"
+      ],
+      "concept_ids": [
+        "search.loop_invariant",
+        "search.lower_bound"
+      ],
+      "prompt": "You want the **last** index with `a[i] ≤ x`, or −1 if there is none. Which expression gives it?",
+      "choices": [
+        "`lower_bound(a, x) − 1`",
+        "`upper_bound(a, x) − 1`",
+        "`upper_bound(a, x)`",
+        "`lower_bound(a, x) + 1`"
+      ],
+      "answer_index": 1,
+      "explanation": "Upper bound is the first index with an item > x, so the one before it is the last item ≤ x. With none, 0 − 1 = −1.",
+      "show_when": {
+        "mode": "always",
+        "conditions": []
+      }
+    }
+  ]
+}
